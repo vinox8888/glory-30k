@@ -1,0 +1,73 @@
+{
+  "admin": {
+    "password": "f149119618fe9b137d66e1ee97ce428d6a4b3a7a9e1a87c7b2dd5026e2b91de1",
+    "is_admin": true,
+    "credits": 999999,
+    "guilds": [],
+    "created": 1797023867.0047896
+  },
+  "aaaa": {
+    "password": "61be55a8e2f6b4e172338bddf184d6dbee29c98853e0a0485ecee7f27b9af0b4",
+    "credits": 9999999999999999635896294965216,
+    "created": 1797023896.2478817,
+    "guilds": [
+      {
+        "guild_id": "3107981875",
+        "clan_id": "3107981875",
+        "count": 4,
+        "region": "ME",
+        "at": 1797024006.228203
+      },
+      {
+        "guild_id": "3107981875",
+        "clan_id": "3107981875",
+        "count": 4,
+        "region": "BD",
+        "at": 1797024547.6258833
+      },
+      {
+        "guild_id": "3107981875",
+        "clan_id": "3107981875",
+        "count": 4,
+        "region": "ME",
+        "at": 1797024638.0404913
+      },
+      {
+        "guild_id": "3107981875",
+        "clan_id": "3107981875",
+        "count": 4,
+        "region": "BD",
+        "at": 1797024821.0913465
+      },
+      {
+        "guild_id": "3107981875",
+        "clan_id": "3107981875",
+        "count": 4,
+        "region": "ME",
+        "at": 1797024855.7572782
+      },
+      {
+        "guild_id": "3107981875",
+        "clan_id": "3107981875",
+        "count": 4,
+        "region": "ME",
+        "at": 1797024875.6625874
+      },
+      {
+        "guild_id": "3107981875",
+        "clan_id": "3107981875",
+        "count": 4,
+        "region": "ME",
+        "at": 1797062705.2900457
+      },
+      {
+        "guild_id": "3107981875",
+        "clan_id": "3107981875",
+        "count": 4,
+        "region": "ME",
+        "at": 1797062729.7120833
+      }
+    ],
+    "is_admin": false
+  }
+}
