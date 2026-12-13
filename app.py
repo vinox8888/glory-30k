@@ -74,7 +74,7 @@ from guest_generator import AccountGenerator, build_login_and_data_payloads
 # ==================== CONFIGURATION ====================
 CURRENT_DIR = os.path.dirname(os.path.abspath(__file__))
 WEB_HOST = "0.0.0.0"
-WEB_PORT = int(os.environ.get("PORT", 8080))
+WEB_PORT = int(os.environ.get("PORT", 9090))
 
 ACCOUNTS_FILE = os.path.join(CURRENT_DIR, "accounts.json")
 TOKEN_CACHE_FILE = os.path.join(CURRENT_DIR, "token_cache.json")
@@ -93,7 +93,7 @@ os.makedirs(TEMPLATES_DIR, exist_ok=True)
 os.makedirs(ASSETS_DIR, exist_ok=True)
 
 TOKEN_CACHE_TTL = 21600
-ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "vinox")
+ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "rox")
 
 # Battle Royale Configuration (Strictly BR Mode)
 BR_MODE_ID = 1
@@ -2487,20 +2487,48 @@ async def api_stats(request):
 
     real_weekly_glory = sum(int(c.get("weekly_glory", 0) or 0) for c in clan_summaries.values())
     real_weekly_gained = sum(int(c.get("weekly_gained", 0) or 0) for c in clan_summaries.values())
+    # Build account-to-clan lookup from team files. Runtime bot records may not
+    # contain clan_id, and the game UID can differ from the clan member UID
+    # stored in member_glory (account_id).
+    account_clan_lookup = {}
+    for team in teams_raw:
+        team_cid = str(team.get("clan_id") or "").strip()
+        if not team_cid:
+            continue
+        for team_account in team.get("accounts", []) or []:
+            team_uid = str(team_account.get("uid") or "").strip()
+            team_account_id = str(team_account.get("account_id") or "").strip()
+            team_auth_uid = str(team_account.get("auth_uid") or "").strip()
+            for member_key in (team_account_id, team_uid, team_auth_uid):
+                if member_key:
+                    account_clan_lookup[member_key] = team_cid
+
     real_bots_glory = 0
     enriched_accs = []
     for a in accs:
         ac = dict(a)
-        cid_a = str(ac.get("clan_id") or "")
-        uid_a = str(ac.get("uid") or "")
-        auid_a = str(ac.get("auth_uid") or "")
+        uid_a = str(ac.get("uid") or "").strip()
+        auid_a = str(ac.get("auth_uid") or "").strip()
+        account_id_a = str(ac.get("account_id") or "").strip()
+        cid_a = str(ac.get("clan_id") or "").strip()
+        if not cid_a:
+            cid_a = (account_clan_lookup.get(account_id_a)
+                     or account_clan_lookup.get(uid_a)
+                     or account_clan_lookup.get(auid_a)
+                     or "")
         mg_map = (clan_hist.get(cid_a, {}) or {}).get("member_glory", {})
         if not mg_map and cid_a in clan_summaries:
             mg_map = clan_summaries[cid_a].get("member_glory", {}) or {}
         if mg_map:
-            b_glory = int(mg_map.get(uid_a) or mg_map.get(auid_a) or 0)
+            # Clan member records are keyed by account_id in this project;
+            # keep UID/auth_uid as fallbacks for other account formats.
+            b_glory = int(mg_map.get(account_id_a)
+                          or mg_map.get(uid_a)
+                          or mg_map.get(auid_a)
+                          or 0)
         else:
             b_glory = int(ac.get("clan_glory") or 0)
+        ac["clan_id"] = cid_a or ac.get("clan_id")
         ac["clan_glory"] = b_glory
         real_bots_glory += b_glory
         enriched_accs.append(ac)
